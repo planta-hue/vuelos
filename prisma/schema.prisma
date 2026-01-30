@@ -1,0 +1,87 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Staff {
+  id          Int      @id @default(autoincrement())
+  legajo      String   @unique
+  nombre      String
+  rol         String
+  dni         String? 
+  activo      Boolean  @default(true)
+  assignments StaffAssignment[]
+}
+
+model StaffAssignment {
+  id            Int     @id @default(autoincrement())
+  staffId       Int
+  staff         Staff   @relation(fields: [staffId], references: [id])
+  fecha         String  // YYYY-MM-DD
+  turno_raw     String?
+  es_franco     Boolean @default(false)
+  tipo_ausencia String?
+  comentario    String?
+}
+
+model Flight {
+  id            Int      @id @default(autoincrement())
+  fecha         String
+  n_vuelo       String
+  aerolinea     String
+  matricula     String?
+  ruta          String
+  std_time      String?
+  std_estimated String?
+  pax_business  Int      @default(0)
+  pax_economy   Int      @default(0)
+  estado        String   @default("PROGRAMADO")
+}
+
+model Item {
+  id          Int     @id @default(autoincrement())
+  codigo      String  @unique
+  descripcion String
+  unidad      String?
+  categoria   String?
+}
+
+model Recipe {
+  id                Int     @id @default(autoincrement())
+  aerolinea         String
+  iata              String?
+  clase             String  // ECONOMY, BUSINESS, CREW
+  servicio          String  // DESAYUNO, ALMUERZO, etc.
+  ciclo             Int     @default(1)
+  categoria         String?
+  opcion            String
+  item              String
+  cantidad          Float   @default(1)
+  unidad            String?
+  porcentaje_carga  Float?
+  imagen            String? // URL de la imagen
+  activa            Boolean @default(true)
+}
+
+model SubRecipe {
+  id                Int     @id @default(autoincrement())
+  aerolinea         String
+  iata              String?
+  clase             String  // ECONOMY, BUSINESS, CREW
+  servicio          String  // DESAYUNO, ALMUERZO, etc.
+  ciclo             Int     @default(1)
+  categoria         String?
+  opcion            String
+  item              String
+  cant_bruta        Float   @default(0)
+  merma             Float   @default(1)
+  cant_neta         Float   @default(0)
+  unidad            String?
+}
